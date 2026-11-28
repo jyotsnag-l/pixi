@@ -1,0 +1,30 @@
+# Render Blueprint for Pixi: one PostgreSQL database + one Background Worker.
+# Region can't be changed after creation. Singapore is the closest to Bengaluru.
+databases:
+  - name: pixi-db
+    plan: basic-256mb
+    region: singapore
+
+services:
+  - type: worker
+    name: pixi
+    runtime: python
+    plan: starter
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python src/bot.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: REMINDER_TIME      # daily nudge, India time, 24-hour HH:MM
+        value: "09:00"
+      - key: DATABASE_URL       # filled in automatically from the database above
+        fromDatabase:
+          name: pixi-db
+          property: connectionString
+      - key: TELEGRAM_TOKEN     # Render asks you for these three when you apply the Blueprint
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
