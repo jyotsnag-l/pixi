@@ -107,6 +107,11 @@ emails - Email to-dos
 opportunities - Jobs and internships in email
 gmail - Check Gmail now
 clearemails - Delete what Pixi stored about my email
+setresume - Save my resume skills
+resume - Show my saved skills
+addskill - Add a skill
+removeskill - Remove a skill
+fit - Compare a job description with my skills
 project - Show a project card
 addrepo - Add a GitHub project
 removeproject - Stop tracking a project
@@ -172,3 +177,7 @@ If they reset, the bot isn't using the database. Check that `DATABASE_URL` is se
 ## Optional: Gmail
 
 To have Pixi read your Gmail for action items and deadlines, follow `GMAIL_SETUP.md`. It adds three more environment variables to the worker (`GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`) and a one-time login on your laptop.
+
+## Optional: resume and job fit
+
+See `RESUME_FIT.md`. It needs no extra settings. It adds the `pypdf` package, so redeploy after pushing the new `requirements.txt`.

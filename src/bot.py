@@ -15,11 +15,14 @@ from telegram.ext import (
     CallbackQueryHandler,
     CommandHandler,
     ContextTypes,
+    MessageHandler,
+    filters,
 )
 
 import emails  # src/emails.py (to-dos found in Gmail)
 import gmail_client  # src/gmail_client.py
 import scanner  # src/scanner.py (project cards)
+import skills  # src/skills.py (resume vs job description)
 import store  # src/store.py (PostgreSQL on Render, SQLite on your laptop)
 
 logging.basicConfig(level=logging.INFO)
@@ -465,6 +468,9 @@ async def on_repo_button(query, action, value):
 # ------------------------------------------------------------------ Gmail to-dos
 def email_buttons(item):
     gid = item["gmail_id"]
+    last_row = [InlineKeyboardButton("📧 Open in Gmail", url=emails.gmail_link(gid))]
+    if item.get("kind") == "opportunity":
+        last_row.append(InlineKeyboardButton("🎯 Check fit", callback_data=f"em:fit:{gid}"))
     return InlineKeyboardMarkup(
         [
             [
@@ -472,7 +478,7 @@ def email_buttons(item):
                 InlineKeyboardButton("🗑 Dismiss", callback_data=f"em:dismiss:{gid}"),
                 InlineKeyboardButton("🔇 Mute sender", callback_data=f"em:mute:{gid}"),
             ],
-            [InlineKeyboardButton("📧 Open in Gmail", url=emails.gmail_link(gid))],
+            last_row,
         ]
     )
 
@@ -553,6 +559,16 @@ async def on_email_button(query, value):
         action, gmail_id = value.split(":", 1)
     except ValueError:
         return
+    if action == "fit":
+        await safe(
+            query.answer(
+                "Open the posting, copy the job description, then send /fit and paste it "
+                "(or reply to the pasted text with /fit).",
+                show_alert=True,
+            ),
+            "query.answer",
+        )
+        return
     item = emails.get_item(gmail_id)
     if item is None:
         await safe(query.answer("That one is gone."), "query.answer")
@@ -613,6 +629,175 @@ async def email_digest(bot):
     text = emails.digest_text()
     if text:
         await bot.send_message(CHAT_ID, text)
+
+
+# ------------------------------------------------------------------ Resume and job fit
+RESUME_KEY = "resume_skills"
+
+
+def load_resume():
+    try:
+        data = json.loads(store.kv_get(RESUME_KEY) or "null")
+    except ValueError:
+        data = None
+    return data if isinstance(data, dict) and data.get("skills") else None
+
+
+def save_resume(skill_set, source):
+    store.kv_set(
+        RESUME_KEY,
+        json.dumps({"skills": sorted(skill_set), "updated": today_ist().isoformat(), "source": source}),
+    )
+
+
+def command_text(update):
+    """Everything after the /command in the message ('' if nothing)."""
+    text = (update.message.text or update.message.caption or "")
+    return re.sub(r"^/\w+(?:@\w+)?\s*", "", text, count=1).strip()
+
+
+RESUME_HELP = (
+    "Send your resume once and I'll remember only the skill names (not the resume itself).\n"
+    "• Paste the text right after the command: /setresume <your resume text>\n"
+    "• Or send your resume as a PDF with the caption /setresume"
+)
+
+
+def _store_resume_text(text, source):
+    found = skills.extract_skills(text)
+    if not found:
+        return None
+    save_resume(found, source)
+    return found
+
+
+async def setresume_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_me(update):
+        return
+    text = command_text(update)
+    if len(text) < 80:
+        await update.message.reply_text(RESUME_HELP)
+        return
+    found = _store_resume_text(text, "pasted text")
+    if not found:
+        await update.message.reply_text("I didn't recognise any skills in that text. Is it your resume?")
+        return
+    await update.message.reply_text(
+        f"Saved {len(found)} skills: {skills.render_skills(found)}\n\n"
+        "The resume text itself was not stored. Fix anything with /addskill and /removeskill, "
+        "then try /fit with a job description."
+    )
+
+
+async def resume_file(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """A PDF or .txt sent with the caption /setresume."""
+    if not is_me(update):
+        return
+    doc = update.message.document
+    if doc.file_size and doc.file_size > 5_000_000:
+        await update.message.reply_text("That file is too big (limit 5 MB).")
+        return
+    try:
+        file = await context.bot.get_file(doc.file_id)
+        data = await file.download_as_bytearray()
+        if (doc.mime_type or "") == "application/pdf" or (doc.file_name or "").lower().endswith(".pdf"):
+            text = await asyncio.to_thread(skills.extract_text_from_pdf, data)
+        else:
+            text = bytes(data).decode("utf-8", errors="replace")
+    except ValueError as e:
+        await update.message.reply_text(str(e))
+        return
+    found = _store_resume_text(text, "uploaded file")
+    if not found:
+        await update.message.reply_text("I didn't recognise any skills in that file. Is it your resume?")
+        return
+    await update.message.reply_text(
+        f"Saved {len(found)} skills: {skills.render_skills(found)}\n\n"
+        "The file and its text were not stored. Fix anything with /addskill and /removeskill."
+    )
+
+
+async def resume_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_me(update):
+        return
+    data = load_resume()
+    if not data:
+        await update.message.reply_text("No resume saved yet.\n\n" + RESUME_HELP)
+        return
+    await update.message.reply_text(
+        f"Skills I have for you ({len(data['skills'])}, from {data['source']}, {data['updated']}):\n"
+        f"{', '.join(data['skills'])}\n\n"
+        "Wrong or missing? /addskill python, docker   or   /removeskill excel"
+    )
+
+
+def _skill_args(update):
+    names = [n.strip() for n in command_text(update).split(",") if n.strip()]
+    known, unknown = [], []
+    for n in names:
+        c = skills.canonical(n)
+        (known if c else unknown).append(c or n)
+    return known, unknown
+
+
+async def addskill_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_me(update):
+        return
+    known, unknown = _skill_args(update)
+    if not known and not unknown:
+        await update.message.reply_text("Use: /addskill python, docker")
+        return
+    data = load_resume() or {"skills": []}
+    if known:
+        save_resume(set(data["skills"]) | set(known), (data.get("source") or "added by hand"))
+    msg = f"Added: {', '.join(known)}." if known else "Nothing added."
+    if unknown:
+        msg += (
+            f"\nI don't know these skill names yet: {', '.join(unknown)}. "
+            "I only match a fixed list of common skills."
+        )
+    await update.message.reply_text(msg)
+
+
+async def removeskill_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_me(update):
+        return
+    known, unknown = _skill_args(update)
+    data = load_resume()
+    if not data or not (known or unknown):
+        await update.message.reply_text("Use: /removeskill excel   (see your list with /resume)")
+        return
+    remaining = set(data["skills"]) - set(known)
+    removed = sorted(set(data["skills"]) & set(known))
+    if remaining:
+        save_resume(remaining, data.get("source") or "edited")
+    else:
+        store.kv_set(RESUME_KEY, "null")
+    await update.message.reply_text(
+        f"Removed: {', '.join(removed)}." if removed else "None of those were on your list."
+    )
+
+
+async def fit_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/fit <job description>  (or reply to a message containing it with /fit)"""
+    if not is_me(update):
+        return
+    data = load_resume()
+    if not data:
+        await update.message.reply_text("I need your skills first.\n\n" + RESUME_HELP)
+        return
+    text = command_text(update)
+    replied = getattr(update.message, "reply_to_message", None)
+    if len(text) < 60 and replied is not None:
+        text = (replied.text or replied.caption or "").strip()
+    if len(text) < 60:
+        await update.message.reply_text(
+            "Paste the job description after the command: /fit <job description>\n"
+            "Or reply to a message that contains it with /fit."
+        )
+        return
+    result = skills.compare(text, set(data["skills"]))
+    await update.message.reply_text(skills.render_fit(result))
 
 
 async def on_reason(query, context, key):
@@ -872,6 +1057,17 @@ def build_app():
     app.add_handler(CommandHandler("opportunities", opportunities_cmd))
     app.add_handler(CommandHandler("gmail", gmail_cmd))
     app.add_handler(CommandHandler("clearemails", clearemails_cmd))
+    app.add_handler(CommandHandler("setresume", setresume_cmd))
+    app.add_handler(CommandHandler("resume", resume_cmd))
+    app.add_handler(CommandHandler("addskill", addskill_cmd))
+    app.add_handler(CommandHandler("removeskill", removeskill_cmd))
+    app.add_handler(CommandHandler("fit", fit_cmd))
+    app.add_handler(
+        MessageHandler(
+            (filters.Document.PDF | filters.Document.TXT) & filters.CaptionRegex(r"^/setresume"),
+            resume_file,
+        )
+    )
     app.add_handler(CommandHandler("removeproject", removeproject_cmd))
     app.add_handler(CallbackQueryHandler(on_button))
     return app

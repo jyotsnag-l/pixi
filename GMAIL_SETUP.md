@@ -19,12 +19,14 @@ Google's menus change from time to time. If a name below doesn't match what you 
    - App name: `Pixi`. Support email: your Gmail.
    - Audience: **External**.
    - Contact email: your Gmail. Accept the terms and create.
+   - On the **Branding** page, only the app name, support email and developer contact email are needed. **Leave "Application home page", "privacy policy", "terms of service" and "Authorised domains" empty.** Those are for Google's optional review of public apps, not for publishing. Click **Save** (the bottom says "No changes made" if nothing was saved).
 5. **Data access** (or "Scopes"), **Add or remove scopes**, and add this one scope:
    `https://www.googleapis.com/auth/gmail.readonly`
    Save.
 6. **Audience**, **Test users**, add your own Gmail address. Save.
-7. **Important: publish the app.** On the **Audience** page click **Publish app** and confirm, so the status becomes **In production**.
-   Why: while an app is in "Testing" status, Google makes its login expire after **7 days**, and Pixi would lose Gmail access every week. Publishing avoids that. Because you won't submit it for Google's review, you will see an "unverified app" warning in step 11. For your own account that is expected.
+7. **Important: publish the app.** Open the **Audience** page (left menu), find **Publishing status: Testing**, click **Publish app**, and confirm. The status must now say **In production**. You do **not** need to submit it for verification.
+   Why: while an app is in "Testing" status, Google makes every login and refresh token expire after **7 days**, and Pixi would lose Gmail access every week. Publishing avoids that. Because you won't submit it for Google's review, you will see a "Google hasn't verified this app" warning in step 11, once. For your own account that is expected. Unverified apps are limited to 100 users in total, and you will use one.
+   **Do this before step 11.** A login made while the app was still in Testing keeps its 7-day limit, so after publishing, run step 11 again to get a fresh token and update Render.
 8. **Clients** (or "Credentials"), **Create client**, application type **Desktop app**, name it `pixi-desktop`, create.
 9. **Download JSON** for that client. Save it in your Pixi project folder as `client_secret.json`.
 10. Add these two lines to `.gitignore` **before** your next commit, so it is never uploaded:
