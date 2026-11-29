@@ -517,6 +517,17 @@ def scan_github(name, repo, ref=None):
     return card
 
 
+def list_github_repos(limit=30):
+    """Your repos (the ones GITHUB_TOKEN can see), most recently pushed first."""
+    if not os.environ.get("GITHUB_TOKEN"):
+        raise GitHubError("GITHUB_TOKEN isn't set on this server.")
+    repos = gh_json(f"/user/repos?per_page={min(limit, 100)}&sort=pushed&affiliation=owner")
+    return [
+        {"full_name": r["full_name"], "private": bool(r.get("private")), "pushed_at": r.get("pushed_at")}
+        for r in repos
+    ]
+
+
 def add_github(repo, name=None, ref=None):
     """Scan a GitHub repo and, only if that works, add it to the project list."""
     repo = parse_repo(repo)

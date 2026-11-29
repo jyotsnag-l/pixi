@@ -16,8 +16,8 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.12"
-      - key: REMINDER_TIME      # daily nudge, India time, 24-hour HH:MM
-        value: "09:00"
+      - key: REMINDER_TIMES     # India time, 24-hour HH:MM, comma-separated
+        value: "09:00,16:00,20:00"
       - key: DATABASE_URL       # filled in automatically from the database above
         fromDatabase:
           name: pixi-db

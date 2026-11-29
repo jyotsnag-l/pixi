@@ -40,14 +40,32 @@ def parse_reminder_time(text):
     return datetime.time(int(m.group(1)), int(m.group(2)), tzinfo=TZ)
 
 
-# Daily nudge time (24-hour clock, India time). Set it with the REMINDER_TIME
-# environment variable, for example 21:30. Default is 09:00.
-REMINDER_TIME = parse_reminder_time(os.environ.get("REMINDER_TIME"))
-if REMINDER_TIME is None:
-    if os.environ.get("REMINDER_TIME"):
-        logger.warning("REMINDER_TIME must look like 09:30, using 09:00 instead")
-    REMINDER_TIME = datetime.time(9, 0, tzinfo=TZ)
-# No problem marked Done for this many days -> the bot asks what's wrong
+# Times of day (India time, 24-hour) for the NeetCode reminders. The first one is the
+# main daily message; the later ones only nudge you if you haven't marked anything yet.
+# Change them with the REMINDER_TIMES setting, for example: 09:00,16:00,20:00
+DEFAULT_REMINDER_TIMES = "09:00,16:00,20:00"
+
+
+def parse_reminder_times(text):
+    """'09:00,16:00,20:00' -> list of times, earliest first. Bad entries are skipped."""
+    times = []
+    for part in (text or "").split(","):
+        parsed = parse_reminder_time(part)
+        if parsed is None:
+            if part.strip():
+                logger.warning("Ignoring bad reminder time %r (use HH:MM)", part.strip())
+            continue
+        if parsed not in times:
+            times.append(parsed)
+    return sorted(times, key=lambda x: (x.hour, x.minute))
+
+
+REMINDER_TIMES = (
+    parse_reminder_times(os.environ.get("REMINDER_TIMES"))
+    or parse_reminder_times(DEFAULT_REMINDER_TIMES)
+)
+REMINDER_TIME = REMINDER_TIMES[0]  # main daily message, token reminder
+
 CHECKIN_AFTER_DAYS = 3
 
 PROBLEMS_FILE = "data/problems.json"
@@ -146,7 +164,7 @@ async def safe(coro, what):
         logger.warning("%s failed: %s", what, e)
 
 
-async def send_problem(bot):
+async def send_problem(bot, heading="Today"):
     p = next_problem()
     if p is None:
         await bot.send_message(CHAT_ID, "You've finished every problem on the list!")
@@ -165,7 +183,7 @@ async def send_problem(bot):
         rows.append(help_row)
 
     meta = f"{p.get('difficulty', '')} · {p.get('topic', '')}".strip(" ·")
-    text = f"Today: {p['name']}"
+    text = f"{heading}: {p['name']}"
     if meta:
         text += f"\n{meta}"
     text += f"\n{p['url']}"
@@ -271,7 +289,8 @@ async def projects_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     names = sorted(scanner.all_projects())
     if not names:
         await update.message.reply_text(
-            "No projects yet. Add one with:\n"
+            "No projects yet.\n"
+            "Send /repos to pick from your GitHub repos, or add one with:\n"
             "/addrepo OWNER/REPO short-name"
         )
         return
@@ -357,6 +376,90 @@ async def rescan_all(context: ContextTypes.DEFAULT_TYPE):
             logger.warning("Nightly rescan of %s failed: %s", name, e)
 
 
+def tracked_repos():
+    """GitHub repos already in the project list."""
+    return {p["github"] for p in scanner.load_registry()["projects"] if p.get("github")}
+
+
+def repo_buttons(names):
+    done = tracked_repos()
+    rows, row = [], []
+    for i, full_name in enumerate(names):
+        label = ("✅ " if full_name in done else "") + full_name.split("/")[-1]
+        row.append(InlineKeyboardButton(label[:30], callback_data=f"addrepo:{i}"))
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    rows.append([InlineKeyboardButton("➕ Add all of these", callback_data="addall:")])
+    return InlineKeyboardMarkup(rows)
+
+
+def repo_choices():
+    try:
+        return json.loads(store.kv_get("repo_choices") or "[]")
+    except ValueError:
+        return []
+
+
+async def repos_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/repos -> your GitHub repos as buttons; tap one to add it."""
+    if not is_me(update):
+        return
+    try:
+        repos = await asyncio.to_thread(scanner.list_github_repos, 30)
+    except scanner.GitHubError as e:
+        await update.message.reply_text(f"Could not list your repos: {e}")
+        return
+    if not repos:
+        await update.message.reply_text(
+            "No repos found. Check which repositories your GitHub token can access."
+        )
+        return
+    names = [r["full_name"] for r in repos]
+    store.kv_set("repo_choices", json.dumps(names))
+    await update.message.reply_text(
+        "Your most recently pushed repos. Tap one to add it (✅ = already added):",
+        reply_markup=repo_buttons(names),
+    )
+
+
+async def on_repo_button(query, action, value):
+    names = repo_choices()
+    if action == "addrepo":
+        try:
+            chosen = [names[int(value)]]
+        except (ValueError, IndexError):
+            await safe(query.answer("That list is old. Send /repos again."), "query.answer")
+            return
+    else:  # addall: at most 12 at a time, so it finishes quickly
+        done = tracked_repos()
+        chosen = [n for n in names if n not in done][:12]
+        if not chosen:
+            await safe(query.answer("Everything shown is already added."), "query.answer")
+            return
+    await safe(query.answer("Reading from GitHub..."), "query.answer")
+
+    added, failed = [], []
+    for full_name in chosen:
+        try:
+            card = await asyncio.to_thread(scanner.add_github, full_name)
+            added.append(card["name"])
+        except (ValueError, scanner.GitHubError) as e:
+            failed.append(f"{full_name}: {e}")
+    lines = []
+    if added:
+        lines.append("Added: " + ", ".join(added))
+    if failed:
+        lines.append("Could not add:\n" + "\n".join(failed))
+    lines.append("\nTap another, or send /projects to see your cards.")
+    await safe(
+        query.edit_message_text("\n".join(lines), reply_markup=repo_buttons(names)),
+        "edit_message_text",
+    )
+
+
 async def on_reason(query, context, key):
     if key not in REASONS:
         return
@@ -392,6 +495,10 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
             query.edit_message_text(text, parse_mode="HTML", reply_markup=markup),
             "edit_message_text",
         )
+        return
+
+    if action in ("addrepo", "addall"):
+        await on_repo_button(query, action, value)
         return
 
     if action == "projects":
@@ -542,6 +649,28 @@ async def token_check(context: ContextTypes.DEFAULT_TYPE):
         await context.bot.send_message(CHAT_ID, token_message(*due))
 
 
+def handled_today(today=None) -> bool:
+    """True if you tapped Done or Skip on anything today."""
+    today = (today or today_ist()).isoformat()
+    with db() as conn:
+        count = conn.execute(
+            "SELECT COUNT(*) FROM progress WHERE updated = ?", (today,)
+        ).fetchone()[0]
+    return count > 0
+
+
+async def nudge(context: ContextTypes.DEFAULT_TYPE):
+    """Later reminders: only if you haven't marked anything today."""
+    today = today_ist()
+    if handled_today(today):
+        return
+    with db() as conn:
+        last_checkin = get_meta(conn, "last_checkin")
+    if last_checkin == today.isoformat():
+        return  # this morning's message was the check-in question, not a problem
+    await send_problem(context.bot, heading="⏰ Still waiting")
+
+
 async def daily(context: ContextTypes.DEFAULT_TYPE):
     if should_check_in():
         await send_checkin(context.bot)
@@ -553,21 +682,20 @@ async def on_error(update: object, context: ContextTypes.DEFAULT_TYPE):
     logger.error("Error while handling an update:", exc_info=context.error)
 
 
-def main():
-    os.makedirs("data", exist_ok=True)
-    with db() as conn:
-        if get_meta(conn, "started") is None:
-            set_meta(conn, "started", today_ist().isoformat())
-
-    app = (
+def build_app():
+    """The bot with all its commands. Used by main() (always-on) and by tick.py (scheduled runs)."""
+    builder = (
         Application.builder()
         .token(TOKEN)
         .connect_timeout(20)
         .read_timeout(20)
         .write_timeout(20)
         .pool_timeout(20)
-        .build()
     )
+    base_url = os.environ.get("TELEGRAM_API_BASE_URL")  # only for tests / a local Bot API server
+    if base_url:
+        builder = builder.base_url(base_url)
+    app = builder.build()
     app.add_error_handler(on_error)
     app.add_handler(CommandHandler("today", today))
     app.add_handler(CommandHandler("progress", progress))
@@ -576,10 +704,27 @@ def main():
     app.add_handler(CommandHandler("project", project_cmd))
     app.add_handler(CommandHandler("tokenexpiry", tokenexpiry))
     app.add_handler(CommandHandler("addrepo", addrepo_cmd))
+    app.add_handler(CommandHandler("repos", repos_cmd))
     app.add_handler(CommandHandler("removeproject", removeproject_cmd))
     app.add_handler(CallbackQueryHandler(on_button))
-    app.job_queue.run_daily(daily, REMINDER_TIME)
-    app.job_queue.run_daily(token_check, REMINDER_TIME)
+    return app
+
+
+def ensure_started():
+    """Remember the first day the bot ran (the 3-day check-in counts from it)."""
+    with db() as conn:
+        if get_meta(conn, "started") is None:
+            set_meta(conn, "started", today_ist().isoformat())
+
+
+def main():
+    os.makedirs("data", exist_ok=True)
+    ensure_started()
+    app = build_app()
+    app.job_queue.run_daily(daily, REMINDER_TIMES[0])
+    app.job_queue.run_daily(token_check, REMINDER_TIMES[0])
+    for later in REMINDER_TIMES[1:]:
+        app.job_queue.run_daily(nudge, later)
     app.job_queue.run_daily(rescan_all, datetime.time(3, 0, tzinfo=TZ))  # 3 AM India time
     app.job_queue.run_once(token_check, when=15)  # also checks shortly after the bot starts
     app.run_polling()
