@@ -4,11 +4,13 @@ If the DATABASE_URL environment variable is set (on Render), data lives in
 PostgreSQL. Otherwise it lives in a local SQLite file (data/progress.db), so
 you can still run and test everything on your laptop.
 
-Everything the bot needs to remember is in four small tables:
+Everything the bot needs to remember is in a few small tables:
   progress  - NeetCode problems you marked done/skipped
   meta      - small settings (start date, GitHub token expiry, ...)
   checkins  - your answers to "what's blocking you?"
   kv        - JSON blobs: the project list ("registry") and project cards
+  email_items - to-dos found in your email (sender, subject, short snippet, deadline)
+  email_seen  - ids of emails already looked at (ids only, no content)
 """
 import os
 import sqlite3
@@ -22,6 +24,10 @@ SCHEMA = (
     "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)",
     "CREATE TABLE IF NOT EXISTS checkins (day TEXT, reason TEXT)",
     "CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT)",
+    "CREATE TABLE IF NOT EXISTS email_items (gmail_id TEXT PRIMARY KEY, sender TEXT, "
+    "sender_addr TEXT, subject TEXT, received TEXT, snippet TEXT, kind TEXT, priority TEXT, "
+    "deadline TEXT, why TEXT, status TEXT, created TEXT)",
+    "CREATE TABLE IF NOT EXISTS email_seen (gmail_id TEXT PRIMARY KEY, seen TEXT)",
 )
 _ready = set()  # which databases already have their tables (checked once per run)
 
@@ -63,7 +69,7 @@ def _open():
         last = None
         for attempt in range(3):  # a brief network blip shouldn't crash a handler
             try:
-                return Conn(psycopg.connect(url, connect_timeout=10), True), url
+                return Conn(psycopg.connect(url, connect_timeout=10, prepare_threshold=None), True), url
             except psycopg.OperationalError as e:
                 last = e
                 time.sleep(1 + attempt)

@@ -5,3 +5,5 @@ __pycache__/
 *.sqlite3
 data/cards/
 data/projects.json
+client_secret*.json
+token.json

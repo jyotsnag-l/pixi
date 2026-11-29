@@ -1,0 +1,370 @@
+[
+    {
+        "id": "h01",
+        "from": "Dr. Nair <nair@amc.edu.in>",
+        "subject": "Lab record submission",
+        "body": "All students are to hand over the completed lab record to the department office on or before 30th November.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-30",
+            "priority": "normal"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h02",
+        "from": "TCS iON <noreply@tcsion.com>",
+        "subject": "Your online test slot is confirmed",
+        "body": "Your assessment is on 28 November 2026 at 2:00 PM. Login 30 minutes early with a photo ID.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-28",
+            "priority": "normal"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h03",
+        "from": "Sneha <sneha@gmail.com>",
+        "subject": "Can you send the slides today?",
+        "body": "Hey, please send me the presentation slides by tonight, I need to rehearse.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-25",
+            "priority": "high"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h04",
+        "from": "HR Team <hr@fintechco.in>",
+        "subject": "Next steps: technical round",
+        "body": "Hi Jo, you cleared the aptitude round. Your technical interview is on Monday 30 Nov at 11 AM. Please confirm your availability.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-30",
+            "priority": "high"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h05",
+        "from": "NSS Cell <nss@amc.edu.in>",
+        "subject": "Volunteer registration - last date 2 Dec",
+        "body": "Interested students should register for the blood donation camp. Last date: 2 Dec 2026.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-12-02",
+            "priority": "normal"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h06",
+        "from": "Scholarship Portal <noreply@scholarships.gov.in>",
+        "subject": "Action required: verify your application",
+        "body": "Your scholarship application needs verification. Complete this within 5 days to avoid rejection.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-30",
+            "priority": "high"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h07",
+        "from": "Coordinator <coord@startupx.com>",
+        "subject": "Please share your GitHub link by tomorrow",
+        "body": "For the internship screening, kindly share your GitHub profile link by tomorrow evening.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-26",
+            "priority": "high"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h08",
+        "from": "Exam Cell <exam@amc.edu.in>",
+        "subject": "Internal assessment marks - clarification needed",
+        "body": "Students with discrepancies in IA marks must meet the faculty before 1st December with their answer scripts.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-12-01",
+            "priority": "normal"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h09",
+        "from": "Library <library@amc.edu.in>",
+        "subject": "Overdue books - return immediately",
+        "body": "You have 2 overdue books. Please return them by 27/11/2026 to avoid a fine.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-27",
+            "priority": "normal"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h10",
+        "from": "Mentor <vikram@gmail.com>",
+        "subject": "Re: project demo",
+        "body": "Let's do the demo on Friday at 4. Can you confirm by Thursday?",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-26",
+            "priority": "high"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h11",
+        "from": "Unstop <noreply@unstop.com>",
+        "subject": "Coding contest: win prizes worth Rs 50,000",
+        "body": "Participate in the national coding contest. Registrations close 3 Dec.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": "2026-12-03",
+            "priority": "normal"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h12",
+        "from": "Naukri <info@naukri.com>",
+        "subject": "Jobs for freshers: Data Analyst openings",
+        "body": "20 new openings for freshers in Bengaluru.",
+        "labels": [
+            "CATEGORY_PROMOTIONS"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": null,
+            "priority": "low"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h13",
+        "from": "Internshala <noreply@internshala.com>",
+        "subject": "Internships for you: Web Development at 3 companies",
+        "body": "Apply now before the slots fill up.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": null,
+            "priority": "low"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h14",
+        "from": "Placement Cell <placement@amc.edu.in>",
+        "subject": "Wipro campus drive on 8 December",
+        "body": "Eligible students (7.0 CGPA) may attend. Details to follow.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": "2026-12-08",
+            "priority": "normal"
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h15",
+        "from": "Swiggy <offers@swiggy.in>",
+        "subject": "Flat 60% off - only today!",
+        "body": "Order now and save big. Offer valid today only.",
+        "labels": [
+            "CATEGORY_PROMOTIONS"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h16",
+        "from": "Mom <mom@gmail.com>",
+        "subject": "Call me when free",
+        "body": "Nothing urgent, just call when you are free.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h17",
+        "from": "Google <no-reply@accounts.google.com>",
+        "subject": "Security alert for your linked account",
+        "body": "Someone signed in from a new device.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h18",
+        "from": "Coursera <hello@coursera.org>",
+        "subject": "Your weekly learning digest",
+        "body": "Courses you may like. Deadline to finish your streak: keep learning!",
+        "labels": [
+            "CATEGORY_UPDATES"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h19",
+        "from": "Notion <team@makenotion.com>",
+        "subject": "What's new in Notion - December edition",
+        "body": "New features this month.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h20",
+        "from": "Admin <admin@amc.edu.in>",
+        "subject": "Result declared",
+        "body": "End semester results are available on the portal.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h21",
+        "from": "Paytm <noreply@paytm.com>",
+        "subject": "Payment received from Rahul",
+        "body": "Rs 500 credited to your wallet.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h22",
+        "from": "Friend <arjun@gmail.com>",
+        "subject": "Match on Sunday?",
+        "body": "We are playing cricket on Sunday morning, you in?",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h23",
+        "from": "Dept <dept@amc.edu.in>",
+        "subject": "Seminar on AI next week",
+        "body": "A guest lecture on AI will be held next week. All are welcome.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    },
+    {
+        "id": "h24",
+        "from": "Quora <digest@quora.com>",
+        "subject": "New answers to questions you follow",
+        "body": "Top answers today.",
+        "labels": [
+            "CATEGORY_SOCIAL"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "blind set"
+    }
+]

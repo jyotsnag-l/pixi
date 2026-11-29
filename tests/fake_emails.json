@@ -1,0 +1,599 @@
+[
+    {
+        "id": "a01",
+        "from": "Prof. Rao <rao@college.edu>",
+        "subject": "DBMS Assignment 3 - submit by 5th December",
+        "body": "Dear students, please submit Assignment 3 on the portal by 5th December 2026.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-12-05",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a02",
+        "from": "Lab Incharge <lab@college.edu>",
+        "subject": "Final reminder: project review tomorrow",
+        "body": "Your project review is scheduled for tomorrow at 10 AM in Lab 2. Please be present.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-24",
+            "priority": "high"
+        },
+        "note": ""
+    },
+    {
+        "id": "a03",
+        "from": "TalentTeam <careers@acmecorp.com>",
+        "subject": "Shortlisted for Software Intern - complete the online assessment",
+        "body": "Congratulations! You have been shortlisted. Please complete the assessment by 30 Nov 2026. Link: https://example.com/t",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-30",
+            "priority": "high"
+        },
+        "note": ""
+    },
+    {
+        "id": "a04",
+        "from": "Accounts <accounts@college.edu>",
+        "subject": "Fee payment last date 30/11/2026",
+        "body": "The last date for payment of semester fee is 30/11/2026. Late fee will be applicable after this date.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-30",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a05",
+        "from": "Prof. Rao <rao@college.edu>",
+        "subject": "Viva voce on Thursday",
+        "body": "Your viva voce for the Data Science lab is on Thursday at 2 PM. Kindly bring the record.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-26",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a06",
+        "from": "HR <hr@startupco.io>",
+        "subject": "Offer letter - please confirm acceptance by 2 December",
+        "body": "We are delighted to share your offer letter. Kindly confirm your acceptance by 2 December 2026.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-12-02",
+            "priority": "high"
+        },
+        "note": ""
+    },
+    {
+        "id": "a07",
+        "from": "Exam Cell <exams@college.edu>",
+        "subject": "Hall ticket for end semester exams available",
+        "body": "Download your hall ticket before 8 Dec. Exams start 10 Dec.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-12-08",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a08",
+        "from": "Admin <admin@college.edu>",
+        "subject": "Document verification on 27 Nov",
+        "body": "Bring original marksheets and ID card. Reporting time is 10 AM.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-27",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a09",
+        "from": "Karthik <karthik@gmail.com>",
+        "subject": "Re: Please review the PR and reply by Friday",
+        "body": "Can you review and respond by Friday EOD? Thanks!",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-27",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a10",
+        "from": "Calendar <calendar@startupco.io>",
+        "subject": "Invitation: Mock interview @ Tue Nov 24, 4pm",
+        "body": "You are invited to a mock interview on Tue Nov 24 at 4 PM. Join using the Meet link.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-24",
+            "priority": "high"
+        },
+        "note": ""
+    },
+    {
+        "id": "a11",
+        "from": "Bank <alerts@hdfcbank.net>",
+        "subject": "Your credit card payment is due on 2 December",
+        "body": "Total amount due: Rs 4,250. Pay by 2 December 2026 to avoid late fee.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-12-02",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a12",
+        "from": "Coordinator <intern@startupco.io>",
+        "subject": "Submit your weekly report by 6 PM today",
+        "body": "Please submit your weekly internship report by 6 PM today.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-23",
+            "priority": "high"
+        },
+        "note": ""
+    },
+    {
+        "id": "a13",
+        "from": "Hack Club <team@hackclub-amc.org>",
+        "subject": "Reminder: Hackathon team submission due 29 Nov 11:59 PM",
+        "body": "Make sure your team submits the project link before the deadline on 29 Nov.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-29",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a14",
+        "from": "Prof. Rao <rao@college.edu>",
+        "subject": "Assignment 4 due next Monday",
+        "body": "Submit your solutions on the LMS.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-30",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "a15",
+        "from": "HR <hr@zohocorp.com>",
+        "subject": "Interview scheduled: Zoho - Friday 10 AM",
+        "body": "Your technical interview is scheduled for Friday at 10 AM. Please carry your ID.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-27",
+            "priority": "high"
+        },
+        "note": ""
+    },
+    {
+        "id": "a16",
+        "from": "Tech Club <club@college.edu>",
+        "subject": "RSVP for tech talk by Wednesday",
+        "body": "Please RSVP by Wednesday if you will attend the talk on cloud computing.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-25",
+            "priority": "high"
+        },
+        "note": ""
+    },
+    {
+        "id": "a17",
+        "from": "Internshala <noreply@internshala.com>",
+        "subject": "Application update: you have been selected for Python internship",
+        "body": "Congratulations! You have been selected for the Python Developer internship. Accept the offer within 3 days.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-26",
+            "priority": "high"
+        },
+        "note": ""
+    },
+    {
+        "id": "a18",
+        "from": "Placement Cell <placement@college.edu>",
+        "subject": "Documents required for Infosys drive",
+        "body": "All registered students must upload their resume and marksheets before 1 December. Kindly do so.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-12-01",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "o01",
+        "from": "LinkedIn Job Alerts <jobalerts-noreply@linkedin.com>",
+        "subject": "5 new jobs for you: Python Developer Intern",
+        "body": "Python Developer Intern at Acme. ML Intern at Beta. See all jobs.",
+        "labels": [
+            "CATEGORY_UPDATES"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": null,
+            "priority": "low"
+        },
+        "note": ""
+    },
+    {
+        "id": "o02",
+        "from": "Wellfound <team@wellfound.com>",
+        "subject": "Startups hiring ML interns this week",
+        "body": "3 startups are hiring machine learning interns. Apply now.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": null,
+            "priority": "low"
+        },
+        "note": ""
+    },
+    {
+        "id": "o03",
+        "from": "Work at a Startup <jobs@ycombinator.com>",
+        "subject": "New roles matching your profile",
+        "body": "Here are new roles from YC startups matching your profile.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": null,
+            "priority": "low"
+        },
+        "note": ""
+    },
+    {
+        "id": "o04",
+        "from": "Devfolio <hello@devfolio.co>",
+        "subject": "Hackathon registration closes tonight",
+        "body": "Registration for HackXYZ hackathon closes tonight at 11:59 PM. Register now.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": "2026-11-23",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "o05",
+        "from": "Placement Cell <placement@college.edu>",
+        "subject": "Campus drive: ABC Corp on 3 Dec - register before 28 Nov",
+        "body": "ABC Corp is visiting campus on 3rd December. Interested students must register on the placement portal before 28th November.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "opportunity",
+            "deadline": "2026-11-28",
+            "priority": "normal"
+        },
+        "note": ""
+    },
+    {
+        "id": "n01",
+        "from": "Google <no-reply@accounts.google.com>",
+        "subject": "Your verification code is 483920",
+        "body": "Use this code to sign in.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "otp"
+    },
+    {
+        "id": "n02",
+        "from": "ShopNow <offers@shopnow.com>",
+        "subject": "Big sale ends tonight! 50% off",
+        "body": "Don't miss out on huge discounts.",
+        "labels": [
+            "CATEGORY_PROMOTIONS"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "promo"
+    },
+    {
+        "id": "n03",
+        "from": "CourseMart <hello@coursemart.com>",
+        "subject": "Last date to enroll: Python course 70% off - hurry!",
+        "body": "Offer ends 30 Nov. Enroll now.",
+        "labels": [
+            "CATEGORY_PROMOTIONS"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "promo with deadline words"
+    },
+    {
+        "id": "n04",
+        "from": "Meera <meera@gmail.com>",
+        "subject": "Lunch tomorrow?",
+        "body": "Are we meeting tomorrow at 1? Let me know.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "casual"
+    },
+    {
+        "id": "n05",
+        "from": "Amazon <ship@amazon.in>",
+        "subject": "Your order has been shipped",
+        "body": "Arriving Friday.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "order"
+    },
+    {
+        "id": "n06",
+        "from": "Google <no-reply@accounts.google.com>",
+        "subject": "Security alert: new sign-in on Windows",
+        "body": "We noticed a new sign-in.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "security"
+    },
+    {
+        "id": "n07",
+        "from": "Medium <digest@medium.com>",
+        "subject": "Your daily digest: 5 stories for you",
+        "body": "Top stories on Python and AI.",
+        "labels": [
+            "CATEGORY_UPDATES"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "newsletter"
+    },
+    {
+        "id": "n08",
+        "from": "Facebook <notification@facebook.com>",
+        "subject": "Priya commented on your post",
+        "body": "Priya: nice!",
+        "labels": [
+            "CATEGORY_SOCIAL"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "social"
+    },
+    {
+        "id": "n09",
+        "from": "Admin <admin@college.edu>",
+        "subject": "Holiday on 1st December",
+        "body": "The college will remain closed on 1st December for Founders Day.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "notice, no action"
+    },
+    {
+        "id": "n10",
+        "from": "Meetup <noreply@meetup.com>",
+        "subject": "Webinar: Intro to Kubernetes - Dec 5",
+        "body": "Join our free webinar on Kubernetes basics.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "event promo"
+    },
+    {
+        "id": "n11",
+        "from": "GitHub <noreply@github.com>",
+        "subject": "Your GitHub Student Developer Pack application was approved",
+        "body": "Welcome to the pack.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "approval notice"
+    },
+    {
+        "id": "n12",
+        "from": "Render <billing@render.com>",
+        "subject": "Your receipt from Render",
+        "body": "Thanks for your payment.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "receipt"
+    },
+    {
+        "id": "n13",
+        "from": "LinkedIn <notifications@linkedin.com>",
+        "subject": "Ankit viewed your profile",
+        "body": "See who is looking at your profile.",
+        "labels": [
+            "CATEGORY_UPDATES"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "social"
+    },
+    {
+        "id": "n14",
+        "from": "Prof. Rao <rao@college.edu>",
+        "subject": "Reading material for next class",
+        "body": "Read chapter 5 before we meet. No submission needed.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "fyi"
+    },
+    {
+        "id": "n15",
+        "from": "Karthik <karthik@gmail.com>",
+        "subject": "Re: weekend plan",
+        "body": "Sounds good, see you then.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "casual"
+    },
+    {
+        "id": "n16",
+        "from": "Admin <admin@college.edu>",
+        "subject": "Reminder: last date was 10 Nov for form submission",
+        "body": "This is to inform that the form window has now closed.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-23",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "past date, nothing to do"
+    }
+]

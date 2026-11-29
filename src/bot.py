@@ -17,6 +17,8 @@ from telegram.ext import (
     ContextTypes,
 )
 
+import emails  # src/emails.py (to-dos found in Gmail)
+import gmail_client  # src/gmail_client.py
 import scanner  # src/scanner.py (project cards)
 import store  # src/store.py (PostgreSQL on Render, SQLite on your laptop)
 
@@ -460,6 +462,159 @@ async def on_repo_button(query, action, value):
     )
 
 
+# ------------------------------------------------------------------ Gmail to-dos
+def email_buttons(item):
+    gid = item["gmail_id"]
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton("✅ Done", callback_data=f"em:done:{gid}"),
+                InlineKeyboardButton("🗑 Dismiss", callback_data=f"em:dismiss:{gid}"),
+                InlineKeyboardButton("🔇 Mute sender", callback_data=f"em:mute:{gid}"),
+            ],
+            [InlineKeyboardButton("📧 Open in Gmail", url=emails.gmail_link(gid))],
+        ]
+    )
+
+
+async def send_email_item(bot, item, heading=None):
+    await bot.send_message(
+        CHAT_ID, emails.render_item(item, heading), reply_markup=email_buttons(item)
+    )
+
+
+GMAIL_NOT_CONNECTED = (
+    "Gmail isn't connected yet. Follow GMAIL_SETUP.md, then add GMAIL_CLIENT_ID, "
+    "GMAIL_CLIENT_SECRET and GMAIL_REFRESH_TOKEN on Render and send /gmail."
+)
+
+
+async def _list_items(update, context, kind, heading, empty):
+    if not is_me(update):
+        return
+    if not gmail_client.configured():
+        await update.message.reply_text(GMAIL_NOT_CONNECTED)
+        return
+    items = emails.pending(kind, limit=8)
+    if not items:
+        await update.message.reply_text(empty)
+        return
+    total = emails.count_pending(kind)
+    shown = f" (showing the top {len(items)})" if total > len(items) else ""
+    await update.message.reply_text(f"{heading}: {total}{shown}")
+    for item in items:
+        await send_email_item(context.bot, item)
+
+
+async def emails_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await _list_items(update, context, "action", "📬 Email to-dos", "Nothing in your email needs you right now. ✅")
+
+
+async def opportunities_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await _list_items(update, context, "opportunity", "💼 Opportunities", "No new opportunities in your email.")
+
+
+async def gmail_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/gmail -> test the connection and check for new email right now."""
+    if not is_me(update):
+        return
+    if not gmail_client.configured():
+        await update.message.reply_text(GMAIL_NOT_CONNECTED)
+        return
+    await update.message.reply_text("Checking Gmail...")
+    try:
+        client = gmail_client.Client.from_env()
+        address = await asyncio.to_thread(client.profile)
+        result = await asyncio.to_thread(emails.scan_inbox, client)
+    except gmail_client.GmailError as e:
+        await update.message.reply_text(f"Gmail problem: {e}")
+        return
+    await update.message.reply_text(
+        f"Connected as {address}.\n"
+        f"Checked {result['checked']} new email(s) from the last 2 days and found "
+        f"{len(result['items'])} to-do(s) or opportunities.\n"
+        "See them with /emails and /opportunities."
+    )
+
+
+async def clearemails_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/clearemails -> delete everything Pixi stored about your email."""
+    if not is_me(update):
+        return
+    await asyncio.to_thread(emails.clear_all)
+    await update.message.reply_text(
+        "Deleted every email to-do and every remembered email id. "
+        "The next check will look at the last 2 days again."
+    )
+
+
+async def on_email_button(query, value):
+    try:
+        action, gmail_id = value.split(":", 1)
+    except ValueError:
+        return
+    item = emails.get_item(gmail_id)
+    if item is None:
+        await safe(query.answer("That one is gone."), "query.answer")
+        return
+    if action == "done":
+        emails.set_status(gmail_id, "done")
+        note = "✅ Marked done"
+    elif action == "dismiss":
+        emails.set_status(gmail_id, "dismissed")
+        note = "🗑 Dismissed"
+    elif action == "mute":
+        emails.mute(item["sender_addr"])
+        emails.dismiss_sender(item["sender_addr"])
+        note = f"🔇 Muted {item['sender_addr']} (their other open items were dismissed too)"
+    else:
+        return
+    await safe(query.answer(), "query.answer")
+    await safe(
+        query.edit_message_text(
+            f"{query.message.text}\n\n{note}",
+            reply_markup=keep_link_buttons(query.message.reply_markup),
+        ),
+        "edit_message_text",
+    )
+
+
+async def report_gmail_problem(bot, message):
+    """Tell you about a Gmail problem at most once a day."""
+    today = today_ist().isoformat()
+    with db() as conn:
+        if get_meta(conn, "gmail_error_date") == today:
+            return
+        set_meta(conn, "gmail_error_date", today)
+    await bot.send_message(CHAT_ID, f"⚠️ Gmail problem: {message}")
+
+
+async def email_job(context: ContextTypes.DEFAULT_TYPE):
+    """Every 30 minutes: look for new email; alert on urgent to-dos."""
+    if not gmail_client.configured():
+        return
+    try:
+        result = await asyncio.to_thread(emails.scan_inbox)
+    except gmail_client.GmailError as e:
+        await report_gmail_problem(context.bot, str(e))
+        return
+    if result["first_scan"]:
+        return  # the first check only builds up a list; the morning summary covers it
+    for found in result["items"]:
+        if found["kind"] == "action" and found["priority"] == "high":
+            item = emails.get_item(found["gmail_id"])
+            if item:
+                await send_email_item(context.bot, item, heading="🔴 Needs attention")
+
+
+async def email_digest(bot):
+    if not gmail_client.configured():
+        return
+    text = emails.digest_text()
+    if text:
+        await bot.send_message(CHAT_ID, text)
+
+
 async def on_reason(query, context, key):
     if key not in REASONS:
         return
@@ -495,6 +650,10 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
             query.edit_message_text(text, parse_mode="HTML", reply_markup=markup),
             "edit_message_text",
         )
+        return
+
+    if action == "em":
+        await on_email_button(query, value)
         return
 
     if action in ("addrepo", "addall"):
@@ -676,6 +835,10 @@ async def daily(context: ContextTypes.DEFAULT_TYPE):
         await send_checkin(context.bot)
     else:
         await send_problem(context.bot)
+    try:
+        await email_digest(context.bot)
+    except Exception:  # a Gmail hiccup must never stop the daily message
+        logger.exception("email digest failed")
 
 
 async def on_error(update: object, context: ContextTypes.DEFAULT_TYPE):
@@ -705,6 +868,10 @@ def build_app():
     app.add_handler(CommandHandler("tokenexpiry", tokenexpiry))
     app.add_handler(CommandHandler("addrepo", addrepo_cmd))
     app.add_handler(CommandHandler("repos", repos_cmd))
+    app.add_handler(CommandHandler("emails", emails_cmd))
+    app.add_handler(CommandHandler("opportunities", opportunities_cmd))
+    app.add_handler(CommandHandler("gmail", gmail_cmd))
+    app.add_handler(CommandHandler("clearemails", clearemails_cmd))
     app.add_handler(CommandHandler("removeproject", removeproject_cmd))
     app.add_handler(CallbackQueryHandler(on_button))
     return app
@@ -726,6 +893,7 @@ def main():
     for later in REMINDER_TIMES[1:]:
         app.job_queue.run_daily(nudge, later)
     app.job_queue.run_daily(rescan_all, datetime.time(3, 0, tzinfo=TZ))  # 3 AM India time
+    app.job_queue.run_repeating(email_job, interval=1800, first=90)  # every 30 minutes
     app.job_queue.run_once(token_check, when=15)  # also checks shortly after the bot starts
     app.run_polling()
 

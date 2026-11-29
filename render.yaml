@@ -28,3 +28,9 @@ services:
         sync: false
       - key: GITHUB_TOKEN
         sync: false
+      - key: GMAIL_CLIENT_ID    # from scripts/gmail_auth.py (see GMAIL_SETUP.md)
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
