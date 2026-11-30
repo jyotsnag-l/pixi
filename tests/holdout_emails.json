@@ -366,5 +366,146 @@
             "priority": null
         },
         "note": "blind set"
+    },
+    {
+        "id": "x01",
+        "from": "LinkedIn <notifications-noreply@linkedin.com>",
+        "subject": "Congratulate Priya Sharma on her new role at Google",
+        "body": "Priya Sharma started a new position as Software Engineer at Google. Say congratulations.",
+        "labels": [
+            "CATEGORY_UPDATES"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "achievement set"
+    },
+    {
+        "id": "x02",
+        "from": "LinkedIn <notifications-noreply@linkedin.com>",
+        "subject": "Ankit Verma has a new job: Data Analyst at Infosys",
+        "body": "Ankit started a new job. Send a message to congratulate him.",
+        "labels": [
+            "CATEGORY_UPDATES"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "achievement set"
+    },
+    {
+        "id": "x03",
+        "from": "LinkedIn <notifications-noreply@linkedin.com>",
+        "subject": "Celebrate Rahul's 3-year work anniversary",
+        "body": "Rahul has been at Wipro for 3 years. Celebrate this milestone.",
+        "labels": [
+            "CATEGORY_UPDATES"
+        ],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "achievement set"
+    },
+    {
+        "id": "x04",
+        "from": "Placement Cell <placement@amc.edu.in>",
+        "subject": "Congratulations to Rahul and Sneha for winning the national hackathon",
+        "body": "We are proud to announce that Rahul and Sneha of CSE secured first place at the national hackathon.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "achievement set"
+    },
+    {
+        "id": "x05",
+        "from": "Placement Cell <placement@amc.edu.in>",
+        "subject": "Placement achievements: 42 students placed at TCS",
+        "body": "Our students bagged offers from TCS this season. Congratulations to all placed students!",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "achievement set"
+    },
+    {
+        "id": "x06",
+        "from": "Devpost <hello@devpost.com>",
+        "subject": "Winners announced: Smart India Hackathon 2026",
+        "body": "See which teams won and read about their projects.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "achievement set"
+    },
+    {
+        "id": "x07",
+        "from": "LinkedIn <invitations@linkedin.com>",
+        "subject": "Karthik wants to connect with you",
+        "body": "Accept the invitation to connect.",
+        "labels": [],
+        "list_unsubscribe": true,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "none",
+            "deadline": null,
+            "priority": null
+        },
+        "note": "achievement set"
+    },
+    {
+        "id": "x08",
+        "from": "TalentTeam <careers@acmecorp.com>",
+        "subject": "Congratulations on your selection for the Data Intern role",
+        "body": "Congratulations on your selection! Please accept the offer by 3 December 2026.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-12-03",
+            "priority": "high"
+        },
+        "note": "achievement set"
+    },
+    {
+        "id": "x09",
+        "from": "Internshala <noreply@internshala.com>",
+        "subject": "Congratulations! You have been shortlisted for a Python internship",
+        "body": "You have been shortlisted. Complete the assignment within 3 days.",
+        "labels": [],
+        "list_unsubscribe": false,
+        "received": "2026-11-25",
+        "expect": {
+            "kind": "action",
+            "deadline": "2026-11-28",
+            "priority": "high"
+        },
+        "note": "achievement set"
     }
 ]

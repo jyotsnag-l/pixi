@@ -31,7 +31,7 @@ NOISE_WORDS = (
 )
 
 STRONG = (  # worth 3 points each
-    "interview", "shortlisted", "selected for", "offer letter", "assessment", "online test",
+    "interview", "shortlisted", "selected for", "your selection", "offer letter", "assessment", "online test",
     "coding test", "action required", "urgent", "final reminder", "last date", "deadline",
     "due date", "last day to",
 )
@@ -46,8 +46,28 @@ WEAK = (  # worth 1 point each
     "last chance", "don't miss", "expires", "immediately",
 )
 HIGH_WORDS = (
-    "interview", "shortlisted", "selected for", "offer letter", "assessment", "online test",
+    "interview", "shortlisted", "selected for", "your selection", "offer letter", "assessment", "online test",
     "coding test", "action required", "urgent", "final reminder",
+)
+
+# News about OTHER people (a connection's new job, a classmate winning a hackathon, a
+# "placed students" announcement). Never a to-do or an opportunity for you.
+ACHIEVEMENT = re.compile(
+    r"(congratulat\w*\s+(?:to\s+)?(?!you\b|your\b|on\b)\w+|"
+    r"\bproud (?:to announce|moment)|\bwinners?\b|\bwon the\b|\bwinning\b|"
+    r"\bsecured (?:first|second|third|1st|2nd|3rd)|\bbagged\b|\bfelicitat\w*|"
+    r"\bplaced (?:at|in)\b|\bachievements?\b|"
+    r"\bhas (?:a )?new (?:job|role|position)\b|\bstarted a new (?:job|role|position)\b|"
+    r"\bnew (?:job|role|position) at\b|\bwork anniversary\b|\bgot promoted\b|"
+    r"\bhas been promoted\b|\bcelebrat\w*|\bbirthday\b|\bwants to connect\b|"
+    r"\bviewed your profile\b|\bprofile views?\b|\bappeared in \d+ searches\b)",
+    re.I,
+)
+# Wording that shows the email is about YOU, even if it says "congratulations"
+ADDRESSED_TO_YOU = re.compile(
+    r"\b(you have been|you've been|you are|you were|your (?:selection|application|offer)|"
+    r"on your (?:selection|offer|admission|result)|we are pleased to inform you)\b",
+    re.I,
 )
 
 MONTHS = {
@@ -219,6 +239,12 @@ def extract(email, muted=(), today=None):
 
     if any(w in low_all[:600] for w in NOISE_WORDS):
         return None
+
+    # Other people's achievements are not for you, unless the email is clearly about you
+    # or the subject itself asks you to do something ("Submit your achievements by Friday")
+    if ACHIEVEMENT.search(low_all[:700]) and not ADDRESSED_TO_YOU.search(low_all[:700]):
+        if _count(STRONG, low_subject) + _count(MEDIUM, low_subject) == 0:
+            return None
 
     domain = addr.split("@")[-1]
     is_opp_sender = any(domain == d or domain.endswith("." + d) for d in OPPORTUNITY_DOMAINS)

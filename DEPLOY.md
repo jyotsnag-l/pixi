@@ -101,6 +101,7 @@ Use the **internal** database URL. It only works when the database and worker ar
 today - Next NeetCode problem
 progress - NeetCode progress
 checkin - What's blocking me
+resetprogress - Restart NeetCode from problem 1
 projects - List my projects
 repos - Pick GitHub repos to add
 emails - Email to-dos
@@ -176,7 +177,7 @@ If they reset, the bot isn't using the database. Check that `DATABASE_URL` is se
 
 ## Optional: Gmail
 
-To have Pixi read your Gmail for action items and deadlines, follow `GMAIL_SETUP.md`. It adds three more environment variables to the worker (`GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`) and a one-time login on your laptop.
+To have Pixi read your Gmail for action items and deadlines, follow `GMAIL_SETUP.md`. The simplest way adds two environment variables to the worker (`GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD`). `COMMANDS.md` lists every command.
 
 ## Optional: resume and job fit
 

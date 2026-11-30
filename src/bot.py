@@ -124,15 +124,13 @@ def load_problems():
 
 
 def next_problem():
-    """First problem you haven't seen; if none, the first one you skipped."""
+    """The current problem: the first one in the list that isn't marked Done.
+    Skipping does NOT move you on. You stay on the same problem until you finish it."""
     problems = load_problems()
     with db() as conn:
         status = dict(conn.execute("SELECT slug, status FROM progress"))
     for p in problems:
-        if p["slug"] not in status:
-            return p
-    for p in problems:
-        if status[p["slug"]] == "skipped":
+        if status.get(p["slug"]) != "done":
             return p
     return None
 
@@ -176,7 +174,7 @@ async def send_problem(bot, heading="Today"):
         return
     rows = [[
         InlineKeyboardButton("✅ Done", callback_data=f"done:{p['slug']}"),
-        InlineKeyboardButton("⏭ Skip", callback_data=f"skip:{p['slug']}"),
+        InlineKeyboardButton("⏭ Skip today", callback_data=f"skip:{p['slug']}"),
     ]]
     # Help links are buttons, so the answer isn't in your face until you tap
     help_row = []
@@ -252,7 +250,9 @@ async def progress(update: Update, context: ContextTypes.DEFAULT_TYPE):
         done = conn.execute(
             "SELECT COUNT(*) FROM progress WHERE status = 'done'"
         ).fetchone()[0]
-    await update.message.reply_text(f"Done: {done} of {total}")
+    current = next_problem()
+    where = f"\nCurrent problem: {current['name']}" if current else "\nAll done! 🎉"
+    await update.message.reply_text(f"Done: {done} of {total}{where}")
 
 
 def project_buttons(names):
@@ -490,8 +490,8 @@ async def send_email_item(bot, item, heading=None):
 
 
 GMAIL_NOT_CONNECTED = (
-    "Gmail isn't connected yet. Follow GMAIL_SETUP.md, then add GMAIL_CLIENT_ID, "
-    "GMAIL_CLIENT_SECRET and GMAIL_REFRESH_TOKEN on Render and send /gmail."
+    "Gmail isn't connected yet. Follow GMAIL_SETUP.md (the app-password way is simplest), "
+    "add the settings on Render, then send /gmail."
 )
 
 
@@ -517,7 +517,10 @@ async def emails_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def opportunities_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await _list_items(update, context, "opportunity", "💼 Opportunities", "No new opportunities in your email.")
+    await _list_items(
+        update, context, "opportunity", "💼 Latest opportunities (last 7 days, best first)",
+        "No new opportunities in the last 7 days.",
+    )
 
 
 async def gmail_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -528,13 +531,17 @@ async def gmail_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(GMAIL_NOT_CONNECTED)
         return
     await update.message.reply_text("Checking Gmail...")
+    client = None
     try:
-        client = gmail_client.Client.from_env()
+        client = gmail_client.connect()
         address = await asyncio.to_thread(client.profile)
         result = await asyncio.to_thread(emails.scan_inbox, client)
     except gmail_client.GmailError as e:
         await update.message.reply_text(f"Gmail problem: {e}")
         return
+    finally:
+        if client is not None:
+            await asyncio.to_thread(client.close)
     await update.message.reply_text(
         f"Connected as {address}.\n"
         f"Checked {result['checked']} new email(s) from the last 2 days and found "
@@ -800,6 +807,40 @@ async def fit_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(skills.render_fit(result))
 
 
+def reset_neetcode():
+    """Back to problem 1: forget all NeetCode progress and restart the idle-days clock."""
+    with db() as conn:
+        conn.execute("DELETE FROM progress")
+        set_meta(conn, "started", today_ist().isoformat())
+        set_meta(conn, "last_checkin", "")
+
+
+async def resetprogress_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """/resetprogress -> asks first, then restarts NeetCode from problem 1."""
+    if not is_me(update):
+        return
+    await update.message.reply_text(
+        "This erases ALL your NeetCode progress and starts again from problem 1. Sure?",
+        reply_markup=InlineKeyboardMarkup(
+            [[
+                InlineKeyboardButton("Yes, reset to problem 1", callback_data="reset:yes"),
+                InlineKeyboardButton("Cancel", callback_data="reset:no"),
+            ]]
+        ),
+    )
+
+
+async def on_reset_button(query, context, value):
+    if value != "yes":
+        await safe(query.answer(), "query.answer")
+        await safe(query.edit_message_text("Cancelled. Your progress is unchanged."), "edit_message_text")
+        return
+    reset_neetcode()
+    await safe(query.answer(), "query.answer")
+    await safe(query.edit_message_text("Reset done. Starting again from problem 1."), "edit_message_text")
+    await send_problem(context.bot)
+
+
 async def on_reason(query, context, key):
     if key not in REASONS:
         return
@@ -841,6 +882,10 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await on_email_button(query, value)
         return
 
+    if action == "reset":
+        await on_reset_button(query, context, value)
+        return
+
     if action in ("addrepo", "addall"):
         await on_repo_button(query, action, value)
         return
@@ -871,7 +916,8 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await safe(query.answer(), "query.answer")
     await safe(
         query.edit_message_text(
-            f"{query.message.text}\n\nMarked as {status}.",
+            f"{query.message.text}\n\n"
+            + ("Marked as done. ✅" if status == "done" else "Skipped for today. You'll get this same problem again tomorrow."),
             reply_markup=keep_link_buttons(query.message.reply_markup),
         ),
         "edit_message_text",
@@ -1048,6 +1094,7 @@ def build_app():
     app.add_handler(CommandHandler("today", today))
     app.add_handler(CommandHandler("progress", progress))
     app.add_handler(CommandHandler("checkin", checkin))
+    app.add_handler(CommandHandler("resetprogress", resetprogress_cmd))
     app.add_handler(CommandHandler("projects", projects_cmd))
     app.add_handler(CommandHandler("project", project_cmd))
     app.add_handler(CommandHandler("tokenexpiry", tokenexpiry))

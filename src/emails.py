@@ -14,6 +14,8 @@ import store
 IST = ZoneInfo("Asia/Kolkata")
 QUERY = "in:inbox newer_than:2d"
 PRIORITY_ORDER = {"high": 0, "normal": 1, "low": 2}
+OPPORTUNITY_DAYS = 7  # /opportunities only shows opportunities from the last week
+OPPORTUNITY_LIMIT = 5
 
 
 def today_ist():
@@ -36,8 +38,14 @@ def mute(address):
 # ---------------------------------------------------------------- scanning
 def scan_inbox(client=None, today=None, limit=50):
     """Look at new emails. Returns {"checked", "items" (newly found), "first_scan"}."""
-    client = client or gmail_client.Client.from_env()
-    today = today or today_ist()
+    client = client or gmail_client.connect()
+    try:
+        return _scan(client, today or today_ist(), limit)
+    finally:
+        client.close()
+
+
+def _scan(client, today, limit):
     ids = client.list_message_ids(QUERY, limit)
     with store.connect() as c:
         seen = {row[0] for row in c.execute("SELECT gmail_id FROM email_seen").fetchall()}
@@ -94,8 +102,44 @@ def get_item(gmail_id):
     return _row(row) if row else None
 
 
+def recent_opportunities(today=None):
+    """Opportunities worth your attention now, best first.
+    - only emails from the last OPPORTUNITY_DAYS days
+    - only the newest email from each sender (a daily job alert isn't shown 7 times)
+    - never ones whose deadline has already passed
+    - ones with an upcoming deadline first (soonest first), then the rest, newest first"""
+    today = today or today_ist()
+    oldest = (today - datetime.timedelta(days=OPPORTUNITY_DAYS)).isoformat()
+    with store.connect() as c:
+        rows = c.execute(
+            f"SELECT {COLUMNS} FROM email_items WHERE status = 'new' AND kind = 'opportunity' AND received >= ?",
+            (oldest,),
+        ).fetchall()
+    newest_per_sender = {}
+    for r in map(_row, rows):
+        key = r["sender_addr"]
+        if key not in newest_per_sender or (r["received"], r["gmail_id"]) > (
+            newest_per_sender[key]["received"], newest_per_sender[key]["gmail_id"]
+        ):
+            newest_per_sender[key] = r
+    # a deadline that has already passed means you can't act on it any more
+    items = [i for i in newest_per_sender.values() if not i["deadline"] or i["deadline"] >= today.isoformat()]
+    upcoming = sorted(
+        (i for i in items if i["deadline"] and i["deadline"] >= today.isoformat()),
+        key=lambda i: (i["deadline"], i["received"]),
+    )
+    rest = sorted(
+        (i for i in items if not (i["deadline"] and i["deadline"] >= today.isoformat())),
+        key=lambda i: (i["received"], i["gmail_id"]),
+        reverse=True,
+    )
+    return upcoming + rest
+
+
 def pending(kind="action", limit=8):
-    """Open items, most urgent first: high priority, then nearest deadline."""
+    """Open items. Actions: most urgent first. Opportunities: see recent_opportunities()."""
+    if kind == "opportunity":
+        return recent_opportunities()[: min(limit, OPPORTUNITY_LIMIT)]
     with store.connect() as c:
         rows = c.execute(
             f"SELECT {COLUMNS} FROM email_items WHERE status = 'new' AND kind = ?", (kind,)
@@ -106,6 +150,8 @@ def pending(kind="action", limit=8):
 
 
 def count_pending(kind):
+    if kind == "opportunity":
+        return len(recent_opportunities())
     with store.connect() as c:
         return c.execute(
             "SELECT COUNT(*) FROM email_items WHERE status = 'new' AND kind = ?", (kind,)
