@@ -79,20 +79,27 @@ PROBLEMS_FILE = "data/problems.json"
 REASONS = {
     "busy": (
         "⏰ No time",
-        "Fair. Shrink the goal: 10 minutes today. Read the problem and write "
-        "your approach in plain words, even if you don't code it.",
+        "Fair. Shrink the goal: 10 minutes today. Read today's problem (the message "
+        "right after the question) and write your approach in plain words, even if you "
+        "don't code it. Send /today to see it again.",
     ),
     "hard": (
         "😵 Too hard",
         "Normal, these get hard fast. Watch the video explanation first, then "
-        "code it yourself the next day. Send /today when you're ready.",
+        "code it yourself the next day. Your problem is the message right after the "
+        "question, or send /today.",
     ),
     "low": (
         "😶 Lost motivation",
         "Then lower the bar: one problem, and stop there. A small win "
-        "restarts the habit better than a big plan. Send /today when you're ready.",
+        "restarts the habit better than a big plan. Your problem is the message right "
+        "after the question, or send /today.",
     ),
-    "resume": ("▶️ Just send the next one", "Here you go."),
+    "resume": (
+        "▶️ Just send the next one",
+        "Good. Your problem is the message right after the question. Tap Done when "
+        "you finish it, or send /today to see it again.",
+    ),
 }
 
 
@@ -240,6 +247,7 @@ async def checkin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_me(update):
         return
     await send_checkin(context.bot)
+    await send_problem(context.bot)
 
 
 async def progress(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -855,8 +863,6 @@ async def on_reason(query, context, key):
         query.edit_message_text(f"{query.message.text}\n\nYou said: {label}\n{reply}"),
         "edit_message_text",
     )
-    if key == "resume":
-        await send_problem(context.bot)
 
 
 async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -1040,32 +1046,30 @@ async def token_check(context: ContextTypes.DEFAULT_TYPE):
 
 
 def handled_today(today=None) -> bool:
-    """True if you tapped Done or Skip on anything today."""
+    """True if you tapped Done or Skip today, or told the check-in what's in the way
+    (anything except 'just send the next one')."""
     today = (today or today_ist()).isoformat()
     with db() as conn:
         count = conn.execute(
             "SELECT COUNT(*) FROM progress WHERE updated = ?", (today,)
         ).fetchone()[0]
-    return count > 0
+        answered = conn.execute(
+            "SELECT COUNT(*) FROM checkins WHERE day = ? AND reason != ?", (today, "resume")
+        ).fetchone()[0]
+    return count > 0 or answered > 0
 
 
 async def nudge(context: ContextTypes.DEFAULT_TYPE):
     """Later reminders: only if you haven't marked anything today."""
-    today = today_ist()
-    if handled_today(today):
+    if handled_today():
         return
-    with db() as conn:
-        last_checkin = get_meta(conn, "last_checkin")
-    if last_checkin == today.isoformat():
-        return  # this morning's message was the check-in question, not a problem
     await send_problem(context.bot, heading="⏰ Still waiting")
 
 
 async def daily(context: ContextTypes.DEFAULT_TYPE):
     if should_check_in():
-        await send_checkin(context.bot)
-    else:
-        await send_problem(context.bot)
+        await send_checkin(context.bot)  # the question first...
+    await send_problem(context.bot)  # ...and always today's problem as well
     try:
         await email_digest(context.bot)
     except Exception:  # a Gmail hiccup must never stop the daily message
